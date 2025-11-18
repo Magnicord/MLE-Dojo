@@ -54,6 +54,14 @@ class ChatClient:
         "local": "HF_TOKEN",  # User specified HF_TOKEN for local models
     }
 
+    BASE_URL_ENV_MAP = {
+        "gpt": "OPENAI_BASE_URL",
+        "gemini": "GEMINI_BASE_URL",
+        "claude": "ANTHROPIC_BASE_URL",
+        "deepseek": "DEEPSEEK_BASE_URL",
+        "grok": "XAI_BASE_URL",
+        "local": "LOCAL_BASE_URL",
+    }
 
     def __init__(
         self,
@@ -172,8 +180,11 @@ class ChatClient:
             "local": f"http://localhost:{self.port}/v1",
         }
 
+        base_url_env_var = self.BASE_URL_ENV_MAP.get(self.model_category)
+        base_url = os.environ.get(base_url_env_var) if base_url_env_var else base_url_map.get(self.model_category, None)
+
         if self.model_category in base_url_map:
-            self.client = OpenAI(api_key=self.api_key, base_url=base_url_map[self.model_category])
+            self.client = OpenAI(api_key=self.api_key, base_url=base_url)
         else:
             # This case should theoretically not be reached due to __init__ check
             raise ValueError(f"Unsupported or unhandled model category: {self.model_category}")

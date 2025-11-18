@@ -35,6 +35,12 @@ def setup_openai_agent(config: Dict[str, Any]) -> OpenaiAgent:
     if not api_key:
         raise ValueError("OpenAI API key must be provided in config or as OPENAI_API_KEY environment variable")
 
+    base_url = (
+        config['agent'].get('base_url') or
+        os.environ.get('OPENAI_BASE_URL') or
+        "https://api.openai.com/v1"
+    )
+
     # Validate model name
     model_name = config['agent']['model_name']
     valid_models = ['gpt-4.5', 'o3-mini', 'o1', 'gpt-4o-mini', 'gpt-4o']
@@ -58,7 +64,7 @@ def setup_openai_agent(config: Dict[str, Any]) -> OpenaiAgent:
                 model=model_name,
                 openai_client=AsyncOpenAI(
                     api_key=api_key,
-                    base_url=config['agent'].get('base_url', "https://api.openai.com/v1")
+                    base_url=base_url
                 )
             ),
             model_settings=model_settings,
