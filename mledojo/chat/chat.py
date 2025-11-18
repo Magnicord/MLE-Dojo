@@ -25,10 +25,10 @@ load_dotenv(dotenv_path)
 class ChatClient:
     """
     Unified client for interacting with various AI chat models.
-    
+
     Supports multiple model providers including OpenAI (GPT), Anthropic (Claude),
     Google (Gemini), DeepSeek, Grok, and local models.
-    
+
     Attributes:
         model_name (str): Name of the model to use
         model_category (str): Category of the model (gpt, claude, etc.)
@@ -42,7 +42,7 @@ class ChatClient:
         max_retries (int): Maximum number of retry attempts
         retry_delay (int): Base delay between retries in seconds
     """
-    
+
     SUPPORTED_CATEGORIES = {"gpt", "gemini", "claude", "deepseek", "grok", "local"}
     # Map model category to environment variable name
     ENV_VAR_MAP = {
@@ -102,10 +102,10 @@ class ChatClient:
         # Environment variables are now potentially loaded from .env by load_dotenv() called earlier
         env_var_name = self.ENV_VAR_MAP.get(self.model_category)
         env_api_key = os.environ.get(env_var_name) if env_var_name else None
-        
+
         # Default to environment variable if available
         self.api_key = env_api_key
-        
+
         # --- GPT Specific Logic (Azure vs Direct OpenAI) ---
         if self.model_category == "gpt":
             # Priority 1: Environment Variable (already assigned to self.api_key)
@@ -129,7 +129,7 @@ class ChatClient:
             # Priority 3: Passed API Key (if env var and Azure not used)
             if not self.api_key:
                 self.api_key = self._passed_api_key
-            
+
             # Priority 4: Fallback to API_KEYS dict (if others not provided) - only for non-Azure
             if not self.api_key:
                  self.api_key = API_KEYS.get("OPENAI") # Use .get for safety
@@ -148,7 +148,7 @@ class ChatClient:
             # Priority 3: Fallback to API_KEYS dict
             if not self.api_key:
                 self.api_key = API_KEYS.get("ANTHROPIC") # Use .get for safety
-            
+
             self.client = anthropic.Anthropic(api_key=self.api_key)
             return
 
@@ -187,7 +187,7 @@ class ChatClient:
     ) -> tuple[str, float]:
         """
         Generate a chat completion based on the selected model.
-        
+
         :param messages: List of message dictionaries with 'role' and 'content'
         :param settings: Model generation settings (max tokens, temperature, etc.)
         :return: Tuple of (response_text, cost)

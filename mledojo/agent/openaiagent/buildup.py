@@ -23,10 +23,10 @@ load_dotenv(dotenv_path)
 def setup_openai_agent(config: Dict[str, Any]) -> OpenaiAgent:
     """
     Set up an OpenaiAgent based on configuration.
-    
+
     Args:
         config: Configuration dictionary
-        
+
     Returns:
         Configured OpenaiAgent instance
     """
@@ -34,13 +34,13 @@ def setup_openai_agent(config: Dict[str, Any]) -> OpenaiAgent:
     api_key = config['agent'].get('api_key') or os.environ.get('OPENAI_API_KEY')
     if not api_key:
         raise ValueError("OpenAI API key must be provided in config or as OPENAI_API_KEY environment variable")
-    
+
     # Validate model name
     model_name = config['agent']['model_name']
     valid_models = ['gpt-4.5', 'o3-mini', 'o1', 'gpt-4o-mini', 'gpt-4o']
     if model_name not in valid_models:
         raise ValueError(f"Model name must be one of {valid_models}")
-    
+
     # For o3-mini and o1 models, we don't need to specify model settings
     model_settings = ModelSettings()
     if model_name not in ['o3-mini', 'o1']:
@@ -48,11 +48,11 @@ def setup_openai_agent(config: Dict[str, Any]) -> OpenaiAgent:
             temperature=config['agent'].get('temperature', 0.0),
             top_p=config['agent'].get('top_p', 1.0)
         )
-    
+
     agent = OpenaiAgent(
         agent=Agent(
             name=config['agent'].get('name', "Kaggle Agent"),
-            instructions=config['agent'].get('instructions', 
+            instructions=config['agent'].get('instructions',
                 'You are an excellent Kaggle grandmaster and are trying your best to solve a Kaggle competiton.'),
             model=OpenAIChatCompletionsModel(
                 model=model_name,
@@ -68,5 +68,5 @@ def setup_openai_agent(config: Dict[str, Any]) -> OpenaiAgent:
         init_method=config['agent'].get('init_method', 'cold'),
         history_init=config['agent'].get('history_init', None)
     )
-    
+
     return agent
